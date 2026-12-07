@@ -2,8 +2,6 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { addDays, format, subDays } from "date-fns";
-import { CARS } from "@/content/site";
 
 export type BookingStatus = "upcoming" | "completed" | "cancelled";
 
@@ -45,60 +43,6 @@ function uid() {
   return `bk_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
-function buildSeedBookings(mobile: string): DemoBooking[] {
-  const thar = CARS[0];
-  const swift = CARS[2];
-  const today = new Date();
-  return [
-    {
-      id: uid(),
-      carId: thar.id,
-      carSlug: thar.slug,
-      carName: thar.name,
-      carImage: thar.image,
-      pickupBranchId: "cok-airport",
-      pickupLabel: "Cochin Airport (COK), Kochi",
-      dropoffBranchId: "cok-airport",
-      dropoffLabel: "Cochin Airport (COK), Kochi",
-      pickupDate: format(subDays(today, 20), "yyyy-MM-dd"),
-      pickupTime: "10:00",
-      dropoffDate: format(subDays(today, 17), "yyyy-MM-dd"),
-      dropoffTime: "10:00",
-      days: 3,
-      subtotal: thar.pricePerDay * 3,
-      delivery: 0,
-      discount: 0,
-      total: thar.pricePerDay * 3,
-      status: "completed",
-      createdAt: subDays(today, 21).toISOString(),
-      mobile,
-    },
-    {
-      id: uid(),
-      carId: swift.id,
-      carSlug: swift.slug,
-      carName: swift.name,
-      carImage: swift.image,
-      pickupBranchId: "kalamassery",
-      pickupLabel: "Kalamassery Office, Kochi",
-      dropoffBranchId: "kalamassery",
-      dropoffLabel: "Kalamassery Office, Kochi",
-      pickupDate: format(addDays(today, 5), "yyyy-MM-dd"),
-      pickupTime: "09:00",
-      dropoffDate: format(addDays(today, 7), "yyyy-MM-dd"),
-      dropoffTime: "09:00",
-      days: 2,
-      subtotal: swift.pricePerDay * 2,
-      delivery: 0,
-      discount: 0,
-      total: swift.pricePerDay * 2,
-      status: "upcoming",
-      createdAt: subDays(today, 2).toISOString(),
-      mobile,
-    },
-  ];
-}
-
 export const useBookingsStore = create<BookingsState>()(
   persist(
     (set, get) => ({
@@ -124,19 +68,11 @@ export const useBookingsStore = create<BookingsState>()(
       getById: (id) => get().bookings.find((b) => b.id === id),
       listForMobile: (mobile) =>
         get().bookings.filter((b) => b.mobile === mobile),
+      // Demo seed removed — trips come from WoQuick portal only.
       seedForMobile: (mobile) => {
-        const { seededForMobile, bookings } = get();
+        const { seededForMobile } = get();
         if (seededForMobile.includes(mobile)) return;
-        const hasAny = bookings.some((b) => b.mobile === mobile);
-        if (hasAny) {
-          set({ seededForMobile: [...seededForMobile, mobile] });
-          return;
-        }
-        const seeds = buildSeedBookings(mobile);
-        set({
-          bookings: [...seeds, ...bookings],
-          seededForMobile: [...seededForMobile, mobile],
-        });
+        set({ seededForMobile: [...seededForMobile, mobile] });
       },
     }),
     { name: "tranzcars-bookings" }
@@ -182,4 +118,3 @@ export function assertSearchValid(
 export function isSearchComplete(search: TripSearchFields) {
   return assertSearchValid(search) === null;
 }
-

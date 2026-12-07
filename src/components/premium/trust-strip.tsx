@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { useInView, useReducedMotion } from "framer-motion";
 import { BUSINESS_RULES } from "@/content/site";
 import { MvdBadge } from "@/components/layout/mvd-badge";
-import { Reveal } from "@/components/motion/reveal";
+import { Reveal, useMotionReady } from "@/components/motion/reveal";
 
 const STATS = [
   {
@@ -68,13 +68,20 @@ function AnimatedNumber({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10%" });
   const reduce = useReducedMotion();
-  const [display, setDisplay] = useState(reduce ? value : 0);
+  const ready = useMotionReady();
+  // SSR + first paint always show the final value (no motion.span / no 0→N flash mismatch).
+  const [display, setDisplay] = useState(value);
 
   useEffect(() => {
+    if (!ready) {
+      setDisplay(value);
+      return;
+    }
     if (!inView || reduce) {
       setDisplay(value);
       return;
     }
+    setDisplay(0);
     let frame = 0;
     const start = performance.now();
     const duration = 1200;
@@ -90,11 +97,11 @@ function AnimatedNumber({
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [inView, value, delay, reduce]);
+  }, [ready, inView, value, delay, reduce]);
 
   return (
-    <motion.span ref={ref}>
+    <span ref={ref}>
       {decimals > 0 ? display.toFixed(decimals) : Math.round(display)}
-    </motion.span>
+    </span>
   );
 }

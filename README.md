@@ -27,14 +27,18 @@ Keep `USE_MOCK_API=true` for the client demo (default).
 
 Use any valid 10-digit Indian mobile (e.g. `9895041111`) and OTP `1234` (mock mode).
 
-### Live API
+### Live API (WoQuick `tranz-cars` tenant)
 
 Set in `.env.local`:
 
 ```
 USE_MOCK_API=false
-API_BASE_URL=https://api.tranzcars.com
+API_BASE_URL=https://tranz-cars.api.woquick.in
+API_TENANT_HOST=tranz-cars.api.woquick.in
 ```
+
+Fleet, branches, rental settings, and portal auth then come from WoQuick
+`/api/v1/portal/*`. Restart `npm run dev` after changing env.
 
 ## Booking flow (strict search-first)
 

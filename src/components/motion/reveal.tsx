@@ -1,6 +1,15 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion, type MotionProps, useReducedMotion } from "framer-motion";
+
+/** False on SSR + first client paint so motion markup matches hydration. */
+export function useMotionReady() {
+  const [mounted, setMounted] = useState(false);
+  const reduce = useReducedMotion();
+  useEffect(() => setMounted(true), []);
+  return mounted && !reduce;
+}
 
 type RevealProps = {
   children: React.ReactNode;
@@ -18,9 +27,9 @@ export function Reveal({
   once = true,
   ...props
 }: RevealProps) {
-  const reduce = useReducedMotion();
+  const animate = useMotionReady();
 
-  if (reduce) {
+  if (!animate) {
     return <div className={className}>{children}</div>;
   }
 
@@ -47,9 +56,9 @@ export function RevealStagger({
   className?: string;
   stagger?: number;
 }) {
-  const reduce = useReducedMotion();
+  const animate = useMotionReady();
 
-  if (reduce) {
+  if (!animate) {
     return <div className={className}>{children}</div>;
   }
 
@@ -76,6 +85,12 @@ export function RevealItem({
   children: React.ReactNode;
   className?: string;
 }) {
+  const animate = useMotionReady();
+
+  if (!animate) {
+    return <div className={className}>{children}</div>;
+  }
+
   return (
     <motion.div
       className={className}

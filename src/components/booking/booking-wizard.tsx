@@ -71,6 +71,7 @@ export type BookingWizardResult = {
   pickupTime: string;
   dropoffDate: string;
   dropoffTime: string;
+  category?: "car" | "bike";
 };
 
 type Props = {

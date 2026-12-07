@@ -9,14 +9,14 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { BRANCHES, BUSINESS_RULES } from "@/content/site";
+import { BUSINESS_RULES } from "@/content/site";
 import { MEDIA } from "@/content/media";
 import { AboutHero } from "@/components/premium/about-hero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section";
 import { Reveal, RevealItem, RevealStagger } from "@/components/motion/reveal";
-
+import { getBranches, getCars, getSettings } from "@/lib/api/server";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -90,8 +90,15 @@ const PRESENCE = [
   },
 ];
 
-export default function AboutPage() {
-  const airports = BRANCHES.filter((b) => b.type === "airport").length;
+export default async function AboutPage() {
+  const [branches, cars, settings] = await Promise.all([
+    getBranches(),
+    getCars(),
+    getSettings(),
+  ]);
+  const airports = branches.filter((b) => b.type === "airport").length;
+  const cities = Array.from(new Set(branches.map((b) => b.city).filter(Boolean)));
+  const kmPerDay = settings?.km_per_day || BUSINESS_RULES.kmPerDay;
 
   return (
     <>
@@ -117,10 +124,12 @@ export default function AboutPage() {
                 padded bill at the end.
               </p>
               <p>
-                {BUSINESS_RULES.fleetSizeLabel} vehicles across{" "}
-                {BUSINESS_RULES.fleetVariantsLabel} variants,{" "}
-                {BUSINESS_RULES.kmPerDay} km free every day, and a desk that still
-                picks up at 2 a.m. when your flight lands.
+                {cars.length
+                  ? `${cars.length} vehicles live in WoQuick`
+                  : "Fleet synced from WoQuick"}
+                {cities.length ? ` across ${cities.length} cities` : ""},{" "}
+                {kmPerDay} km free every day, and a desk that still picks up at
+                2 a.m. when your flight lands.
               </p>
               <p>
                 Headquartered in Kochi. Pickup at Cochin Airport and railway

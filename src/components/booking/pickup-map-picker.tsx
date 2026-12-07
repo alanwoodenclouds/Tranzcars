@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { MapPin, Plane } from "lucide-react";
 import type { Branch } from "@/content/site";
-import { BRANCHES } from "@/content/site";
+import { usePortalBranches } from "@/hooks/usePortalCatalog";
 import { cn } from "@/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,7 +78,7 @@ function BranchList({
 export function PickupMapPicker({
   open,
   onOpenChange,
-  branches = BRANCHES,
+  branches: branchesProp,
   selectedId,
   onSelect,
 }: {
@@ -88,6 +88,8 @@ export function PickupMapPicker({
   selectedId?: string;
   onSelect: (branch: Branch) => void;
 }) {
+  const { branches: liveBranches } = usePortalBranches();
+  const branches = branchesProp ?? liveBranches;
   const [draftId, setDraftId] = useState(selectedId || "");
   const [mapError, setMapError] = useState(false);
 

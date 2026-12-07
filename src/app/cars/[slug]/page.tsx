@@ -24,14 +24,15 @@ import {
   breadcrumbJsonLd,
   carProductJsonLd,
 } from "@/components/seo/json-ld";
-import { BUSINESS_RULES, CARS } from "@/content/site";
+import { BUSINESS_RULES } from "@/content/site";
 import { getCarBySlug, getCars, getSettings } from "@/lib/api/server";
 import { buildPageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return CARS.map((car) => ({ slug: car.slug }));
+export async function generateStaticParams() {
+  const cars = await getCars();
+  return cars.map((car) => ({ slug: car.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -204,7 +205,10 @@ export default async function CarDetailPage({ params }: Props) {
             </div>
           </div>
 
-          <BookingPanel car={car} deliveryCharge={settings.delivery_charge} />
+          <BookingPanel
+            car={car}
+            deliveryCharge={settings?.delivery_charge ?? 0}
+          />
         </div>
       </div>
 

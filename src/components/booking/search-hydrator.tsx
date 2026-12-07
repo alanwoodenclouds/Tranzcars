@@ -2,18 +2,14 @@
 
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { BRANCHES } from "@/content/site";
+import { usePortalBranches } from "@/hooks/usePortalCatalog";
 import { useBookingStore } from "@/store/useBookingStore";
-
-function labelFor(id: string) {
-  const b = BRANCHES.find((x) => x.id === id);
-  return b ? `${b.name}, ${b.city}` : "";
-}
 
 /** Mirrors /cars URL params into the booking store. Renders nothing. */
 export function SearchHydrator() {
   const params = useSearchParams();
   const setSearch = useBookingStore((s) => s.setSearch);
+  const { branches } = usePortalBranches();
 
   useEffect(() => {
     const pickup = params.get("pickup");
@@ -25,6 +21,11 @@ export function SearchHydrator() {
     const category = params.get("category");
 
     if (!pickup && !dropoff && !from && !to && !category) return;
+
+    const labelFor = (id: string) => {
+      const b = branches.find((x) => x.id === id);
+      return b ? `${b.name}, ${b.city}` : "";
+    };
 
     const current = useBookingStore.getState().search;
 
@@ -48,7 +49,7 @@ export function SearchHydrator() {
       ...(toTime ? { dropoffTime: toTime } : {}),
       ...(category === "bike" || category === "car" ? { category } : {}),
     });
-  }, [params, setSearch]);
+  }, [params, setSearch, branches]);
 
   return null;
 }

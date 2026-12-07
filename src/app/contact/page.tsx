@@ -9,13 +9,14 @@ import {
   MessageCircle,
   Phone,
 } from "lucide-react";
-import { BRANCHES, BUSINESS_RULES } from "@/content/site";
+import { BUSINESS_RULES } from "@/content/site";
 import { MEDIA } from "@/content/media";
 import { ContactForm } from "@/components/contact/contact-form";
 import { ContactHero } from "@/components/premium/contact-hero";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section";
 import { Reveal } from "@/components/motion/reveal";
+import { getBranches } from "@/lib/api/server";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -38,18 +39,21 @@ const CITY_IMAGE: Record<string, string> = {
   Kozhikode: MEDIA.destinations.kozhikode,
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
   const wa =
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? BUSINESS_RULES.phoneE164;
+  const allBranches = await getBranches();
 
-  const cities = ["Kochi", "Trivandrum", "Kozhikode"] as const;
-  const branchesByCity = cities.map((city) => ({
+  const cityNames = Array.from(new Set(allBranches.map((b) => b.city).filter(Boolean)));
+  const branchesByCity = cityNames.map((city) => ({
     city,
-    image: CITY_IMAGE[city],
-    branches: BRANCHES.filter((b) => b.city === city),
+    image: CITY_IMAGE[city] || MEDIA.destinations.alleppey,
+    branches: allBranches.filter((b) => b.city === city),
   }));
-  const kochi = branchesByCity.find((g) => g.city === "Kochi")!;
-  const otherCities = branchesByCity.filter((g) => g.city !== "Kochi");
+  const kochi =
+    branchesByCity.find((g) => /kochi|ernakulam/i.test(g.city)) ||
+    branchesByCity[0];
+  const otherCities = branchesByCity.filter((g) => g !== kochi);
 
   return (
     <>
@@ -192,12 +196,19 @@ export default function ContactPage() {
             />
           </Reveal>
 
+          {!kochi ? (
+            <p className="mt-8 rounded-[var(--radius-xl)] border border-hairline bg-surface px-5 py-8 text-center text-sm text-ink-500">
+              No pick-up locations are published in WoQuick yet.
+            </p>
+          ) : null}
+
+          {kochi ? (
           <div className="mt-8 grid gap-4 lg:grid-cols-2 lg:items-stretch">
             <article className="overflow-hidden rounded-[var(--radius-2xl)] border border-hairline bg-surface">
               <div className="relative aspect-[2/1] overflow-hidden bg-ink-100">
                 <Image
                   src={kochi.image}
-                  alt="Kochi — TranzCars pick-up"
+                  alt={`${kochi.city} — TranzCars pick-up`}
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -207,7 +218,7 @@ export default function ContactPage() {
                   className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/25 to-transparent"
                 />
                 <div className="absolute inset-x-0 bottom-0 p-4">
-                  <h3 className="text-title-lg text-white">Kochi</h3>
+                  <h3 className="text-title-lg text-white">{kochi.city}</h3>
                   <p className="text-caption mt-0.5 text-white/80">
                     HQ · {kochi.branches.length} pick-up points
                   </p>
@@ -312,6 +323,7 @@ export default function ContactPage() {
               </div>
             </div>
           </div>
+          ) : null}
         </div>
       </section>
     </>

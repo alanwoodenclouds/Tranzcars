@@ -1,10 +1,9 @@
 "use client";
 
-import { useReducedMotion } from "framer-motion";
 import { Star } from "lucide-react";
 import type { Testimonial } from "@/content/site";
 import { BUSINESS_RULES } from "@/content/site";
-import { Reveal } from "@/components/motion/reveal";
+import { Reveal, useMotionReady } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/ui/section";
 
 function Stars({ size = 3.5 }: { size?: number }) {
@@ -79,7 +78,8 @@ function TestimonialTrack({
 }
 
 export function PremiumTestimonials({ items }: { items: Testimonial[] }) {
-  const reduce = useReducedMotion();
+  const animate = useMotionReady();
+  const useStaticGrid = !animate || items.length === 0;
 
   return (
     <section className="section-y">
@@ -105,7 +105,7 @@ export function PremiumTestimonials({ items }: { items: Testimonial[] }) {
         </Reveal>
       </div>
 
-      {reduce || items.length === 0 ? (
+      {useStaticGrid ? (
         <div className="container-page mt-10">
           <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {items.map((t) => (

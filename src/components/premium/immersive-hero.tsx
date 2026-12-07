@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Phone } from "lucide-react";
 import type { Branch } from "@/content/site";
 import { BUSINESS_RULES } from "@/content/site";
@@ -10,6 +10,7 @@ import { MEDIA } from "@/content/media";
 import { BookingConsole } from "@/components/premium/booking-console";
 import { MvdBadge } from "@/components/layout/mvd-badge";
 import { Button } from "@/components/ui/button";
+import { useMotionReady } from "@/components/motion/reveal";
 
 const POPULAR = [
   {
@@ -25,11 +26,10 @@ const POPULAR = [
 ];
 
 export function ImmersiveHero({ branches }: { branches: Branch[] }) {
-  const reduce = useReducedMotion();
+  const animate = useMotionReady();
   const fade = (delay = 0) =>
-    reduce
-      ? {}
-      : {
+    animate
+      ? {
           // Keep content readable on first paint (no opacity:0 flash on mobile).
           initial: { opacity: 1, y: 16 },
           animate: { opacity: 1, y: 0 },
@@ -38,7 +38,8 @@ export function ImmersiveHero({ branches }: { branches: Branch[] }) {
             delay,
             ease: [0.22, 1, 0.36, 1] as const,
           },
-        };
+        }
+      : {};
 
   return (
     <section
@@ -49,13 +50,13 @@ export function ImmersiveHero({ branches }: { branches: Branch[] }) {
       <motion.div
         aria-hidden
         className="absolute inset-0"
-        {...(reduce
-          ? {}
-          : {
+        {...(animate
+          ? {
               initial: { scale: 1.06 },
               animate: { scale: 1 },
               transition: { duration: 8, ease: [0.22, 1, 0.36, 1] },
-            })}
+            }
+          : {})}
       >
         <Image
           src={MEDIA.heroFullBleed}
@@ -120,9 +121,8 @@ export function ImmersiveHero({ branches }: { branches: Branch[] }) {
           </motion.div>
 
           <motion.div
-            {...(reduce
-              ? fade(0.1)
-              : {
+            {...(animate
+              ? {
                   initial: { opacity: 1, y: 20 },
                   animate: { opacity: 1, y: 0 },
                   transition: {
@@ -130,7 +130,8 @@ export function ImmersiveHero({ branches }: { branches: Branch[] }) {
                     delay: 0.14,
                     ease: [0.22, 1, 0.36, 1] as const,
                   },
-                })}
+                }
+              : {})}
             id="booking-console"
             className="relative z-10 mb-[5.75rem] w-full min-w-0 sm:mx-auto sm:mb-0 sm:max-w-[440px] lg:mx-0 lg:ml-auto lg:max-w-[460px]"
           >

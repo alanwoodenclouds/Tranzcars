@@ -194,23 +194,46 @@ function kmPerDay(v: PortalVariant): number {
   return daily?.included_km ?? BUSINESS_RULES.kmPerDay;
 }
 
+const BODY_TYPE_LABELS: Record<string, string> = {
+  hatchback: "Hatchback",
+  sedan: "Sedan",
+  suv: "SUV",
+  compact_suv: "Compact SUV",
+  muv: "MUV",
+  pickup: "Pickup",
+  scooter: "Scooter",
+  commuter: "Commuter",
+  sports: "Sports",
+  cruiser: "Cruiser",
+};
+
+function titleFuel(fuel: string): string {
+  const f = (fuel || "petrol").toLowerCase();
+  if (f === "cng") return "CNG";
+  return f.replace(/^\w/, (c) => c.toUpperCase());
+}
+
 export function mapVariantToCar(v: PortalVariant): Car {
+  // Prefer short storefront name (Brand Model), not desk display_name.
   const name =
-    v.display_name ||
     [v.brand_name, v.model_name].filter(Boolean).join(" ") ||
+    v.display_name ||
     v.slug;
   const transmission =
     (v.transmission || "").toLowerCase() === "automatic" ? "Automatic" : "Manual";
   const category = v.category === "bike" ? "bike" : "car";
+  const body = (v.body_type || "").toLowerCase();
   return {
     id: String(v.id),
     slug: v.slug,
     name,
     category,
-    type: v.body_type || (category === "bike" ? "Scooter" : "SUV"),
+    type:
+      BODY_TYPE_LABELS[body] ||
+      (category === "bike" ? "Scooter" : "SUV"),
     transmission,
     seats: v.seats ?? 5,
-    fuel: (v.fuel || "petrol").replace(/^\w/, (c) => c.toUpperCase()),
+    fuel: titleFuel(v.fuel || "petrol"),
     pricePerDay: dailyRate(v),
     image: v.image || "/images/fleet/maruti-fronx.png",
     popular: Boolean(v.popular),

@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 import { DESTINATIONS } from "@/content/destinations";
-import { CARS } from "@/content/site";
+import { getCars } from "@/lib/api/server";
 import { getSiteUrl } from "@/lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl();
   const now = new Date();
+  const cars = await getCars();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: base, lastModified: now, changeFrequency: "daily", priority: 1 },
@@ -65,7 +66,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const carRoutes: MetadataRoute.Sitemap = CARS.map((car) => ({
+  const carRoutes: MetadataRoute.Sitemap = cars.map((car) => ({
     url: `${base}/cars/${car.slug}`,
     lastModified: now,
     changeFrequency: "weekly",

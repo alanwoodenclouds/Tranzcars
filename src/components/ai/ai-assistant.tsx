@@ -6,10 +6,14 @@ import { useRouter } from "next/navigation";
 import { addDays, format, isValid, parse } from "date-fns";
 import { CalendarDays, MapPin, Send, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BRANCHES, BUSINESS_RULES, CARS, type Car } from "@/content/site";
+import { BUSINESS_RULES, type Branch, type Car } from "@/content/site";
 import { useBookingStore } from "@/store/useBookingStore";
 import { useAiAssistantUi } from "@/components/ai/ai-assistant-ui";
 import { AiFloatingButton } from "@/components/ai/ai-launcher";
+import {
+  usePortalBranches,
+  usePortalCars,
+} from "@/hooks/usePortalCatalog";
 import { cn, formatINR } from "@/utils";
 
 type Role = "assistant" | "user";
@@ -22,7 +26,7 @@ type Message = {
   tripSummary?: string;
 };
 
-function matchBranch(text: string) {
+function matchBranch(text: string, branches: Branch[]) {
   const q = text.toLowerCase();
   const aliases: Record<string, string[]> = {
     "cok-airport": ["airport", "cochin airport", "cok", "kochi airport"],
@@ -34,7 +38,7 @@ function matchBranch(text: string) {
     "calicut-airport": ["calicut", "kozhikode"],
   };
 
-  for (const b of BRANCHES) {
+  for (const b of branches) {
     const keys = [
       b.name.toLowerCase(),
       b.city.toLowerCase(),
@@ -81,17 +85,21 @@ function matchCategory(text: string): "car" | "bike" | "suv" | null {
   return null;
 }
 
-function filterCars(text: string, categoryHint?: "car" | "bike" | "suv" | null) {
+function filterCars(
+  text: string,
+  cars: Car[],
+  categoryHint?: "car" | "bike" | "suv" | null
+) {
   const lower = text.toLowerCase();
   const hint = categoryHint ?? matchCategory(text);
-  let pool = CARS.filter((c) => c.category !== "bike");
+  let pool = cars.filter((c) => c.category !== "bike");
 
   if (hint === "bike") {
-    pool = CARS.filter((c) => c.category === "bike");
+    pool = cars.filter((c) => c.category === "bike");
   } else if (hint === "suv") {
-    pool = CARS.filter((c) => /suv/i.test(c.type) || /suv/i.test(c.name));
+    pool = cars.filter((c) => /suv/i.test(c.type) || /suv/i.test(c.name));
   } else if (hint === "car") {
-    pool = CARS.filter((c) => c.category === "car");
+    pool = cars.filter((c) => c.category === "car");
   }
 
   if (/automatic|at\b/.test(lower)) {
@@ -161,6 +169,8 @@ export function AiAssistant() {
   const setSearch = useBookingStore((s) => s.setSearch);
   const search = useBookingStore((s) => s.search);
   const { open, setOpen } = useAiAssistantUi();
+  const { branches } = usePortalBranches();
+  const { cars: catalog } = usePortalCars();
 
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -238,7 +248,7 @@ export function AiAssistant() {
 
       window.setTimeout(() => {
         const lower = text.toLowerCase();
-        const branch = matchBranch(text);
+        const branch = matchBranch(text, branches);
         const date = parseDateFromText(text);
         const categoryHint = matchCategory(text);
         const wantsCars =
@@ -278,7 +288,7 @@ export function AiAssistant() {
         const tripReady = Boolean(latest.pickupBranchId && latest.pickupDate);
 
         if (tripReady && (wantsCars || (branch && date) || categoryHint)) {
-          const cars = filterCars(text, categoryHint);
+          const cars = filterCars(text, catalog, categoryHint);
           const summary = formatTripLabel(
             latest.pickupLabel,
             latest.pickupDate,
@@ -318,7 +328,14 @@ export function AiAssistant() {
         setBusy(false);
       }, 380);
     },
-    [reply, search.dropoffBranchId, search.dropoffLabel, setSearch]
+    [
+      branches,
+      catalog,
+      reply,
+      search.dropoffBranchId,
+      search.dropoffLabel,
+      setSearch,
+    ]
   );
 
   function onSubmit(e: React.FormEvent) {

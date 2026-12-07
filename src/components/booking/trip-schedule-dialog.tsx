@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { addDays, format, parseISO } from "date-fns";
 import { Map, MapPin, Route } from "lucide-react";
 import type { Branch } from "@/content/site";
-import { BRANCHES, BUSINESS_RULES } from "@/content/site";
+import { BUSINESS_RULES } from "@/content/site";
 import {
   Dialog,
   DialogContent,
@@ -18,6 +18,7 @@ import { Select } from "@/components/ui/select";
 import { PickupMapPicker } from "@/components/booking/pickup-map-picker";
 import { useBookingStore } from "@/store/useBookingStore";
 import { assertSearchValid } from "@/store/useBookingsStore";
+import { usePortalBranches } from "@/hooks/usePortalCatalog";
 
 const iso = (d: Date) => format(d, "yyyy-MM-dd");
 
@@ -37,6 +38,7 @@ export function TripScheduleDialog({
 }) {
   const search = useBookingStore((s) => s.search);
   const setSearch = useBookingStore((s) => s.setSearch);
+  const { branches } = usePortalBranches();
   const [mapOpen, setMapOpen] = useState(false);
   const [error, setError] = useState("");
   const [sameAsPickup, setSameAsPickup] = useState(true);
@@ -64,7 +66,7 @@ export function TripScheduleDialog({
   }
 
   function selectDropoff(id: string) {
-    const branch = BRANCHES.find((b) => b.id === id);
+    const branch = branches.find((b) => b.id === id);
     if (!branch) return;
     setSameAsPickup(false);
     setSearch({
@@ -76,7 +78,7 @@ export function TripScheduleDialog({
 
   function onSameAsPickup(checked: boolean) {
     setSameAsPickup(checked);
-    const branch = BRANCHES.find((b) => b.id === search.pickupBranchId);
+    const branch = branches.find((b) => b.id === search.pickupBranchId);
     if (checked && branch) {
       setSearch({
         dropoffBranchId: branch.id,
@@ -128,12 +130,12 @@ export function TripScheduleDialog({
                   wrapperClassName="flex-1"
                   value={search.pickupBranchId}
                   onChange={(e) => {
-                    const branch = BRANCHES.find((b) => b.id === e.target.value);
+                    const branch = branches.find((b) => b.id === e.target.value);
                     if (branch) selectPickup(branch);
                   }}
                 >
                   <option value="">Choose a location</option>
-                  {BRANCHES.map((b) => (
+                  {branches.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name}, {b.city}
                     </option>
@@ -168,7 +170,7 @@ export function TripScheduleDialog({
                   onChange={(e) => selectDropoff(e.target.value)}
                 >
                   <option value="">Choose a location</option>
-                  {BRANCHES.map((b) => (
+                  {branches.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name}, {b.city}
                     </option>
@@ -273,6 +275,7 @@ export function TripScheduleDialog({
       <PickupMapPicker
         open={mapOpen}
         onOpenChange={setMapOpen}
+        branches={branches}
         selectedId={search.pickupBranchId}
         onSelect={selectPickup}
       />

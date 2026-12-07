@@ -1,21 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { MessageCircle, Phone } from "lucide-react";
 import { BUSINESS_RULES } from "@/content/site";
 import { MEDIA } from "@/content/media";
 import { Button } from "@/components/ui/button";
+import { useMotionReady } from "@/components/motion/reveal";
 
 export function ContactHero() {
-  const reduce = useReducedMotion();
+  const animate = useMotionReady();
   const wa =
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? BUSINESS_RULES.phoneE164;
 
   const fade = (delay = 0) =>
-    reduce
-      ? {}
-      : {
+    animate
+      ? {
           initial: { opacity: 0, y: 22 },
           animate: { opacity: 1, y: 0 },
           transition: {
@@ -23,20 +23,21 @@ export function ContactHero() {
             delay,
             ease: [0.22, 1, 0.36, 1] as const,
           },
-        };
+        }
+      : {};
 
   return (
     <header className="relative isolate -mt-16 overflow-hidden bg-ink-950 pt-16 text-white sm:-mt-[72px] sm:pt-[72px]">
       <motion.div
         aria-hidden
         className="absolute inset-0"
-        {...(reduce
-          ? {}
-          : {
+        {...(animate
+          ? {
               initial: { scale: 1.06 },
               animate: { scale: 1 },
               transition: { duration: 7.5, ease: [0.22, 1, 0.36, 1] },
-            })}
+            }
+          : {})}
       >
         <Image
           src={MEDIA.heroFullBleed}
